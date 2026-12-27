@@ -203,22 +203,16 @@ static hg_return_t pymargo_generic_rpc_callback(hg_handle_t handle)
         return HG_OTHER_ERROR;
     }
 
-    int disabled_flag;
-    margo_registered_disabled_response(mid, info->id, &disabled_flag);
-
-    if(!disabled_flag) {
-        std::string out;
-        try {
-            pymargo_hg_handle pyhandle(handle);
-            margo_ref_incr(handle);
-            py11::object r = rpc_data->callable(pyhandle, input);
-        } catch(const py11::error_already_set& e) {
-            std::cerr << "[Py-Margo] ERROR: " << e.what() << std::endl;
-            result = HG_OTHER_ERROR;
-        } catch(const std::exception& ex) {
-            std::cerr << ex.what();
-            std::exit(-1);
-        }
+    try {
+        pymargo_hg_handle pyhandle(handle);
+        margo_ref_incr(handle);
+        py11::object r = rpc_data->callable(pyhandle, input);
+    } catch(const py11::error_already_set& e) {
+        std::cerr << "[Py-Margo] ERROR: " << e.what() << std::endl;
+        result = HG_OTHER_ERROR;
+    } catch(const std::exception& ex) {
+        std::cerr << ex.what();
+        std::exit(-1);
     }
 
     ret = margo_free_input(handle, &input);

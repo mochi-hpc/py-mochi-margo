@@ -503,8 +503,9 @@ class Engine:
             rpc_name = func._pymargo_info['rpc_name']
             if service_name is not None:
                 rpc_name = service_name + "_" + rpc_name
-            result[rpc_name] = self.register(func=func, rpc_name=rpc_name,
-                                             provider_id=provider_id)
+            result[rpc_name] = self.register(
+                func=func, rpc_name=rpc_name, provider_id=provider_id,
+                disable_response=func._pymargo_info['disable_response'])
         for func in finalize_funcs:
             self.on_finalize(func)
         for func in prefinalize_funcs:

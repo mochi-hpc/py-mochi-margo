@@ -17,6 +17,9 @@ class Receiver():
         req.test()
         req.wait()
 
+    def one_way(self, handle, value):
+        self.received = value
+
 
 class TestRPC(unittest.TestCase):
 
@@ -73,6 +76,21 @@ class TestRPC(unittest.TestCase):
         rpc = ihello_world.on(addr)
         resp = rpc('Matthieu', lastname='Dorier')
         self.assertEqual(resp, 'Hello Matthieu Dorier')
+
+    def test_disabled_response(self):
+        engine = TestRPC.engine
+        receiver = Receiver(engine)
+        receiver.received = None
+        one_way = engine.register('one_way', receiver.one_way,
+                                  disable_response=True)
+        self.assertTrue(one_way.disabled_response())
+        self.assertIsNone(one_way.on(engine.address)('Matthieu'))
+        # no response to wait for: give the handler a chance to run
+        for _ in range(500):
+            if receiver.received is not None:
+                break
+            engine.sleep(10)
+        self.assertEqual(receiver.received, 'Matthieu')
 
     def test_deregister(self):
         engine = TestRPC.engine
